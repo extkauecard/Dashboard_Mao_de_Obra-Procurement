@@ -1,0 +1,5 @@
+{
+  "name": "Procurement Mão de Obra",
+  "description": "O projeto consiste na criação de um sistema inteligente que é especializado em Logística e mão de obra intermitente, funcionando para análise da base de Diaristas e Mensalistas Intermitentes. Seu objetivo é identificar, de forma rápida e precisa, qual agência apresenta o menor custo total para uma combinação de Região, Turno, Agência e Posição, considerando também Domingos/Feriados e diárias por turno. Em cada consulta, o sistema valida os critérios de Agência, Posição, Região e Turno, ranqueia as agências por menor custo e apresenta os resultados.",
+  "requestFramePermissions": []
+}
