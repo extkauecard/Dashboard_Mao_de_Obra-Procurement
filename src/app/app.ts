@@ -814,22 +814,15 @@ export class App {
 
   comparative = computed(() => {
     const list = this.ranking();
-    const term = this.searchTerm().toLowerCase().trim();
     const isGlobalSearch = this.globalSearchActive();
     
     if (isGlobalSearch) {
       return list;
     }
     
-    if (!term) {
-      // Show all agencies in the ranking
-      return list;
-    }
-    
-    // Search view: filter the entire list so users can find any agency
-    return list.filter(item => 
-      item.agency.toLowerCase().includes(term)
-    );
+    // Remove the first item (best option) from the ranking list as it is already featured in the highlight section.
+    // This avoids redundancy in the UI.
+    return list.slice(1);
   });
 
   allContacts = computed(() => {
