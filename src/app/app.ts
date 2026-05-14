@@ -913,36 +913,32 @@ export class App {
     this.showCnpjModal.set(true);
 
     try {
-      // Chamada via Proxy local para evitar erro de CORS
-      // O servidor (server.ts) fará a requisição para https://receitaws.com.br/v1/cnpj/${cnpj}
-      const response = await fetch(`/api/cnpj/${cnpj}`);
-      
+      // Chamada direta à BrasilAPI (suporta CORS para browser, sem necessidade de proxy)
+      const response = await fetch(`https://brasilapi.com.br/api/cnpj/v1/${cnpj}`);
+
       if (!response.ok) {
+        if (response.status === 404) {
+          throw new Error('CNPJ não encontrado na base de dados.');
+        }
         if (response.status === 429) {
-          throw new Error('Limite de requisições excedido (3 por minuto). Tente novamente em breve.');
+          throw new Error('Limite de requisições excedido. Tente novamente em breve.');
         }
         throw new Error('Serviço de consulta indisponível no momento.');
       }
 
       const data = await response.json();
-      
-      if (data.status === 'ERROR') {
-        throw new Error(data.message || 'CNPJ não encontrado ou erro na consulta.');
-      }
 
-      // Mapeamento do schema da ReceitaWS para a nossa interface CnpjResult
+      // Mapeamento do schema da BrasilAPI para a nossa interface CnpjResult
       const mappedData: CnpjResult = {
-        nomeEmpresarial: data.nome,
-        nomeFantasia: data.fantasia,
-        situacaoCadastral: data.situacao,
-        dataAbertura: data.abertura,
-        capitalSocial: typeof data.capital_social === 'string' 
-          ? parseFloat(data.capital_social.replace(/\./g, '').replace(',', '.')) 
-          : (data.capital_social || 0),
+        nomeEmpresarial: data.razao_social || '',
+        nomeFantasia: data.nome_fantasia || '',
+        situacaoCadastral: data.descricao_situacao_cadastral || data.situacao_cadastral || '',
+        dataAbertura: data.data_inicio_atividade || '',
+        capitalSocial: data.capital_social || 0,
         cnpj: data.cnpj,
         cnaePrincipal: {
-          codigo: data.atividade_principal?.[0]?.code || '',
-          descricao: data.atividade_principal?.[0]?.text || 'Não informado'
+          codigo: data.cnae_fiscal ? String(data.cnae_fiscal) : '',
+          descricao: data.cnae_fiscal_descricao || 'Não informado'
         },
         endereco: {
           logradouro: data.logradouro || '',
@@ -953,9 +949,9 @@ export class App {
           uf: data.uf || '',
           cep: data.cep || ''
         },
-        socios: data.qsa?.map((s: { nome: string; qual: string }) => ({
-          nome: s.nome || 'Não informado',
-          qualificacao: s.qual || 'Não informado'
+        socios: data.qsa?.map((s: { nome_socio: string; qualificacao_socio: string }) => ({
+          nome: s.nome_socio || 'Não informado',
+          qualificacao: s.qualificacao_socio || 'Não informado'
         })) || []
       };
       
